@@ -83,15 +83,16 @@ export class FontSize {
 	 */
 	attach() {
 		if (typeof document === 'undefined') return () => {};
-		untrack(() => (owners = [...owners, this]));
+		const token = Symbol();
+		untrack(() => (owners = [...owners, token]));
 		const stop = $effect.root(() => {
 			$effect(() => {
-				if (owners.at(-1) === this) applyFontSize(this.current);
+				if (owners.at(-1) === token) applyFontSize(this.current);
 			});
 		});
 		return () => {
 			stop();
-			const i = untrack(() => owners.lastIndexOf(this));
+			const i = untrack(() => owners.indexOf(token));
 			if (i >= 0) owners = owners.toSpliced(i, 1);
 		};
 	}
