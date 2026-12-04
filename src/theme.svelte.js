@@ -14,7 +14,7 @@ export function applyTheme(value, root = document.documentElement) {
 	root.classList.toggle('light', value === 'light');
 }
 
-/** Attached controllers; only the last one writes to `<html>`. @type {Theme[]} */
+/** Attached controller tokens; only the last one writes to `<html>`. @type {symbol[]} */
 let owners = $state.raw([]);
 
 /**
@@ -121,15 +121,16 @@ export class Theme {
 	 */
 	attach() {
 		if (typeof document === 'undefined') return () => {};
-		untrack(() => (owners = [...owners, this]));
+		const token = Symbol();
+		untrack(() => (owners = [...owners, token]));
 		const stop = $effect.root(() => {
 			$effect(() => {
-				if (owners.at(-1) === this) applyTheme(this.current);
+				if (owners.at(-1) === token) applyTheme(this.current);
 			});
 		});
 		return () => {
 			stop();
-			const i = untrack(() => owners.lastIndexOf(this));
+			const i = untrack(() => owners.indexOf(token));
 			if (i >= 0) owners = owners.toSpliced(i, 1);
 		};
 	}
