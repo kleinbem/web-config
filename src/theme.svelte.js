@@ -14,7 +14,7 @@ export function applyTheme(value, root = document.documentElement) {
 	root.classList.toggle('light', value === 'light');
 }
 
-/** Attached controllers; only the last one writes to `<html>`. @type {Theme[]} */
+/** Attached controller tokens; only the last one writes to `<html>`. @type {symbol[]} */
 let owners = $state.raw([]);
 
 /**

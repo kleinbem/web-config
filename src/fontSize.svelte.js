@@ -15,7 +15,7 @@ export function applyFontSize(value, root = document.documentElement) {
 	root.classList.add(`font-size-${value}`);
 }
 
-/** Attached controllers; only the last one writes to `<html>`. @type {FontSize[]} */
+/** Attached controller tokens; only the last one writes to `<html>`. @type {symbol[]} */
 let owners = $state.raw([]);
 
 /**
