@@ -14,7 +14,7 @@ and they bump the tag: bump `version` in `package.json` in the PR, tag `vX.Y.Z` 
 | `src/theme*.css`, `base.css`, `badges.css`, `prose.css` | Design tokens and shared styles |
 | `src/theme.svelte.js`, `src/fontSize.svelte.js` | Reactive theme / font-size state, persisted in `localStorage` |
 | `src/initTheme.js`, `src/initFontSize.js` | Blocking `<head>` snippets that avoid a flash of the wrong theme |
-| `src/initHtml.js`, `bin/web-config.js` | `web-config sync` / `check`: keep the init block in a consumer's `src/app.html` current |
+| `src/initHtml.js`, `bin/web-config.js` | `web-config sync` / `check`: keep the init block in `<consumer>/src/app.html` current |
 | `fixture/` | Minimal consumer app that CI type-checks and builds against the package |
 | `test/` | `node:test` suites for the state modules and the init block |
 | `src/*.svelte` (+ `.d.ts`) | `ThemeToggle`, `FontSizeToggle`, `StatusDot`, `CommandPalette` |
