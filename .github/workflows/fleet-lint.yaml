@@ -18,4 +18,4 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: kleinbem/actions/nix-setup@f5247b1f4cfc750c0379c92b2c60abf1ef8902af # v1.11.0
-      - uses: kleinbem/actions/lint@f5247b1f4cfc750c0379c92b2c60abf1ef8902af # v1.11.0
+      - uses: kleinbem/actions/lint@3c9d160f86dea7e660d3c3464b5e8cb68c492adc # v1.12.0
