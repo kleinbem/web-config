@@ -112,20 +112,21 @@
 			selectItem(filtered[activeIndex]);
 		}
 	}
+
+	/** @param {number} index */
+	const metaTone = (index) => (index === activeIndex ? 'text-fg' : 'text-muted');
 </script>
 
 {#snippet paletteOption(/** @type {CommandItem} */ item, /** @type {number} */ index)}
-	{@const isSelected = index === activeIndex}
-	{@const metaTone = isSelected ? 'text-fg' : 'text-muted'}
 	<button
 		type="button"
 		id={optionId(index)}
 		role="option"
-		aria-selected={isSelected}
+		aria-selected={index === activeIndex}
 		tabindex="-1"
 		onmouseenter={() => (selectedIndex = index)}
 		onclick={() => selectItem(item)}
-		class="w-full text-left flex items-center justify-between p-2.5 rounded-xl text-sm transition-colors cursor-pointer {isSelected
+		class="w-full text-left flex items-center justify-between p-2.5 rounded-xl text-sm transition-colors cursor-pointer {index === activeIndex
 			? 'bg-surface-high text-heading'
 			: 'text-fg hover:bg-surface-high/50'}"
 	>
@@ -148,17 +149,17 @@
 					{/if}
 				</div>
 				{#if item.subtitle}
-					<p class="text-xs {metaTone} truncate mt-0.5">{item.subtitle}</p>
+					<p class="text-xs {metaTone(index)} truncate mt-0.5">{item.subtitle}</p>
 				{/if}
 			</div>
 		</div>
 
 		<div class="flex items-center gap-2 shrink-0 ml-3">
 			{#if item.meta}
-				<span class="text-[11px] font-mono {metaTone}">{item.meta}</span>
+				<span class="text-[11px] font-mono {metaTone(index)}">{item.meta}</span>
 			{/if}
-			{#if isSelected}
-				<span class="text-[11px] {metaTone} font-mono">↵ select</span>
+			{#if index === activeIndex}
+				<span class="text-[11px] {metaTone(index)} font-mono">↵ select</span>
 			{/if}
 		</div>
 	</button>
