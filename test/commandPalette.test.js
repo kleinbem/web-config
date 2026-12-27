@@ -79,6 +79,8 @@ test('resolveCommandUrl rejects dangerous schemes, protocol-relative URLs, and c
 		'vbscript:msgbox(1)',
 		'file:///etc/passwd',
 		'//evil.example/phish',
+		'/\\evil.example/phish',
+		'\\\\evil.example/phish',
 		'/bad\nheader',
 		'https://evil.example/\x00null',
 		'bare-relative-without-slash'

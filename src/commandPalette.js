@@ -25,7 +25,8 @@ export function filterCommandItems(items, query) {
 }
 
 const HTTP_SCHEME = /^https?:\/\//i;
-const SAFE_RELATIVE = /^(\/(?!\/)|\.{1,2}\/|[#?])/;
+const SAFE_RELATIVE = /^(\/(?![/\\])|\.{1,2}\/|[#?])/;
+const BASE_ORIGIN = 'https://example.invalid';
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 
@@ -54,7 +55,13 @@ export function resolveCommandUrl(rawUrl, external = false) {
 	}
 
 	if (SAFE_RELATIVE.test(href)) {
-		return { kind: external ? 'external' : 'internal', href };
+		try {
+			const resolved = new URL(href, BASE_ORIGIN);
+			if (resolved.origin !== BASE_ORIGIN) return null;
+			return { kind: external ? 'external' : 'internal', href };
+		} catch {
+			return null;
+		}
 	}
 
 	return null;
