@@ -1,4 +1,6 @@
 <script>
+	import { filterCommandItems, resolveCommandUrl } from './commandPalette.js';
+
 	/**
 	 * @typedef {Object} CommandItem
 	 * @property {string | number} id
@@ -37,18 +39,8 @@
 	/** @param {number} i */
 	const optionId = (i) => `${uid}-opt-${i}`;
 
-	let filtered = $derived.by(() => {
-		const q = query.trim().toLowerCase();
-		if (!q) return items;
-		return items.filter((item) => {
-			const inTitle = item.title?.toLowerCase().includes(q);
-			const inSubtitle = item.subtitle?.toLowerCase().includes(q);
-			const inCategory = item.category?.toLowerCase().includes(q);
-			const inMeta = item.meta?.toLowerCase().includes(q);
-			const inKeywords = item.keywords?.some((k) => k.toLowerCase().includes(q));
-			return inTitle || inSubtitle || inCategory || inMeta || inKeywords;
-		});
-	});
+	let filtered = $derived(filterCommandItems(items, query));
+	let activeIndex = $derived(filtered.length === 0 ? -1 : Math.min(selectedIndex, filtered.length - 1));
 
 	$effect(() => {
 		if (!open) return;
@@ -62,19 +54,9 @@
 	});
 
 	$effect(() => {
-		// Reset selection when query changes
-		query;
-		selectedIndex = 0;
-	});
-
-	$effect(() => {
-		// Items can shrink while open; keep the selection on an existing option.
-		if (selectedIndex >= filtered.length) selectedIndex = 0;
-	});
-
-	$effect(() => {
+		if (activeIndex < 0) return;
 		filtered;
-		listEl?.querySelector(`#${CSS.escape(optionId(selectedIndex))}`)?.scrollIntoView({ block: 'nearest' });
+		listEl?.querySelector(`#${CSS.escape(optionId(activeIndex))}`)?.scrollIntoView({ block: 'nearest' });
 	});
 
 	/** @param {CommandItem | undefined} item */
@@ -85,10 +67,11 @@
 		} else if (typeof onSelect === 'function') {
 			onSelect(item);
 		} else if (item.url) {
-			if (item.external || /^https?:\/\//i.test(item.url)) {
-				window.open(item.url, '_blank', 'noopener,noreferrer');
-			} else {
-				window.location.href = item.url;
+			const target = resolveCommandUrl(item.url, Boolean(item.external));
+			if (target?.kind === 'external') {
+				window.open(target.href, '_blank', 'noopener,noreferrer');
+			} else if (target?.kind === 'internal') {
+				window.location.href = target.href;
 			}
 		}
 		open = false;
@@ -118,19 +101,68 @@
 			// The input is the only tab stop; results are reached with the arrow keys.
 			e.preventDefault();
 			inputEl?.focus();
-		} else if (e.key === 'ArrowDown') {
+		} else if (e.key === 'ArrowDown' && filtered.length > 0) {
 			e.preventDefault();
-			selectedIndex = (selectedIndex + 1) % Math.max(1, filtered.length);
-		} else if (e.key === 'ArrowUp') {
+			selectedIndex = (activeIndex + 1) % filtered.length;
+		} else if (e.key === 'ArrowUp' && filtered.length > 0) {
 			e.preventDefault();
-			selectedIndex = (selectedIndex - 1 + filtered.length) % Math.max(1, filtered.length);
-		} else if (e.key === 'Enter') {
+			selectedIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+		} else if (e.key === 'Enter' && activeIndex >= 0) {
 			e.preventDefault();
-			const selected = filtered[selectedIndex];
-			if (selected) selectItem(selected);
+			selectItem(filtered[activeIndex]);
 		}
 	}
 </script>
+
+{#snippet paletteOption(/** @type {CommandItem} */ item, /** @type {number} */ index)}
+	{@const isSelected = index === activeIndex}
+	{@const metaTone = isSelected ? 'text-fg' : 'text-muted'}
+	<button
+		type="button"
+		id={optionId(index)}
+		role="option"
+		aria-selected={isSelected}
+		tabindex="-1"
+		onmouseenter={() => (selectedIndex = index)}
+		onclick={() => selectItem(item)}
+		class="w-full text-left flex items-center justify-between p-2.5 rounded-xl text-sm transition-colors cursor-pointer {isSelected
+			? 'bg-surface-high text-heading'
+			: 'text-fg hover:bg-surface-high/50'}"
+	>
+		<div class="flex items-center gap-3 min-w-0">
+			{#if item.icon}
+				<span class="text-xl select-none shrink-0" aria-hidden="true">{item.icon}</span>
+			{/if}
+			<div class="truncate">
+				<div class="flex items-center gap-2">
+					<span class="font-medium text-heading">{item.title}</span>
+					{#if item.category}
+						<span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-high text-fg border border-line font-mono">
+							{item.category}
+						</span>
+					{/if}
+					{#if item.badge}
+						<span class="text-[10px] px-1.5 py-0.5 rounded bg-status-warning-soft text-status-warning font-mono">
+							{item.badge}
+						</span>
+					{/if}
+				</div>
+				{#if item.subtitle}
+					<p class="text-xs {metaTone} truncate mt-0.5">{item.subtitle}</p>
+				{/if}
+			</div>
+		</div>
+
+		<div class="flex items-center gap-2 shrink-0 ml-3">
+			{#if item.meta}
+				<span class="text-[11px] font-mono {metaTone}">{item.meta}</span>
+			{/if}
+			{#if isSelected}
+				<span class="text-[11px] {metaTone} font-mono">↵ select</span>
+			{/if}
+		</div>
+	</button>
+{/snippet}
 
 <svelte:window onkeydown={handleKeyDown} />
 
@@ -153,23 +185,24 @@
 			class="w-full max-w-xl rounded-2xl border border-line bg-surface shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
 		>
 			<div class="flex items-center px-4 border-b border-line">
-				<svg class="w-4 h-4 text-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<svg aria-hidden="true" class="w-4 h-4 text-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
 				</svg>
 				<input
 					bind:this={inputEl}
 					bind:value={query}
+					oninput={() => (selectedIndex = 0)}
 					type="text"
 					role="combobox"
 					aria-label="Search"
 					aria-expanded="true"
 					aria-controls={listId}
 					aria-autocomplete="list"
-					aria-activedescendant={selectedIndex < filtered.length ? optionId(selectedIndex) : undefined}
+					aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
 					{placeholder}
 					class="w-full py-3.5 px-3 text-sm bg-transparent outline-none text-heading placeholder:text-muted"
 				/>
-				<kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface-high text-muted border border-line">
+				<kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface-high text-fg border border-line">
 					ESC
 				</kbd>
 			</div>
@@ -187,52 +220,7 @@
 					</div>
 				{:else}
 					{#each filtered as item, index (item.id)}
-						{@const isSelected = index === selectedIndex}
-						<button
-							type="button"
-							id={optionId(index)}
-							role="option"
-							aria-selected={isSelected}
-							tabindex="-1"
-							onmouseenter={() => (selectedIndex = index)}
-							onclick={() => selectItem(item)}
-							class="w-full text-left flex items-center justify-between p-2.5 rounded-xl text-sm transition-colors cursor-pointer {isSelected
-								? 'bg-surface-high text-heading'
-								: 'text-fg hover:bg-surface-high/50'}"
-						>
-							<div class="flex items-center gap-3 min-w-0">
-								{#if item.icon}
-									<span class="text-xl select-none shrink-0">{item.icon}</span>
-								{/if}
-								<div class="truncate">
-									<div class="flex items-center gap-2">
-										<span class="font-medium text-heading">{item.title}</span>
-										{#if item.category}
-											<span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-high text-muted border border-line font-mono">
-												{item.category}
-											</span>
-										{/if}
-										{#if item.badge}
-											<span class="text-[10px] px-1.5 py-0.5 rounded bg-status-warning-soft text-status-warning font-mono">
-												{item.badge}
-											</span>
-										{/if}
-									</div>
-									{#if item.subtitle}
-										<p class="text-xs text-muted truncate mt-0.5">{item.subtitle}</p>
-									{/if}
-								</div>
-							</div>
-
-							<div class="flex items-center gap-2 shrink-0 ml-3">
-								{#if item.meta}
-									<span class="text-[11px] font-mono text-muted">{item.meta}</span>
-								{/if}
-								{#if isSelected}
-									<span class="text-[11px] text-muted font-mono">↵ select</span>
-								{/if}
-							</div>
-						</button>
+						{@render paletteOption(item, index)}
 					{/each}
 				{/if}
 			</div>

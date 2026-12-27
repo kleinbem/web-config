@@ -1,4 +1,5 @@
 <script>
+	import { handleRadioKeydown } from './radioGroup.js';
 	import { theme as defaultTheme } from './theme.svelte.js';
 
 	/**
@@ -47,26 +48,6 @@
 			? `Switch to light theme (currently ${preference === 'system' ? 'system dark' : 'dark'})`
 			: `Switch to dark theme (currently ${preference === 'system' ? 'system light' : 'light'})`;
 	});
-
-	/**
-	 * Arrow/Home/End move the choice within a radio group (roving tabindex).
-	 * @param {KeyboardEvent & { currentTarget: HTMLElement }} e
-	 * @param {string[]} values
-	 * @param {string} current
-	 * @param {(value: any) => void} choose
-	 */
-	function radioKeydown(e, values, current, choose) {
-		const i = values.indexOf(current);
-		let next = -1;
-		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % values.length;
-		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + values.length) % values.length;
-		else if (e.key === 'Home') next = 0;
-		else if (e.key === 'End') next = values.length - 1;
-		if (next < 0) return;
-		e.preventDefault();
-		choose(values[next]);
-		/** @type {HTMLElement | undefined} */ (e.currentTarget.querySelectorAll('[role="radio"]')[next])?.focus();
-	}
 </script>
 
 {#snippet sunIcon()}
@@ -125,7 +106,7 @@
 		onkeydown={(e) => {
 			// Run the consumer's handler too; it can opt out with preventDefault().
 			onkeydown?.(e);
-			if (!e.defaultPrevented) radioKeydown(e, ['system', 'light', 'dark'], preference, (v) => theme.set(v));
+			if (!e.defaultPrevented) handleRadioKeydown(e, ['system', 'light', 'dark'], preference, (v) => theme.set(v));
 		}}
 		aria-label="Theme selection"
 		class="inline-flex items-center p-0.5 rounded-lg border border-line bg-surface {className}"

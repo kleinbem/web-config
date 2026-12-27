@@ -1,5 +1,6 @@
 <script>
 	import { fontSize as defaultFontSize } from './fontSize.svelte.js';
+	import { handleRadioKeydown } from './radioGroup.js';
 
 	/**
 	 * @typedef {'button' | 'segmented'} FontSizeVariant
@@ -38,26 +39,6 @@
 				? 'Font size: Large (112.5%)'
 				: 'Font size: Extra Large (125%)';
 	});
-
-	/**
-	 * Arrow/Home/End move the choice within a radio group (roving tabindex).
-	 * @param {KeyboardEvent & { currentTarget: HTMLElement }} e
-	 * @param {string[]} values
-	 * @param {string} current
-	 * @param {(value: any) => void} choose
-	 */
-	function radioKeydown(e, values, current, choose) {
-		const i = values.indexOf(current);
-		let next = -1;
-		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % values.length;
-		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + values.length) % values.length;
-		else if (e.key === 'Home') next = 0;
-		else if (e.key === 'End') next = values.length - 1;
-		if (next < 0) return;
-		e.preventDefault();
-		choose(values[next]);
-		/** @type {HTMLElement | undefined} */ (e.currentTarget.querySelectorAll('[role="radio"]')[next])?.focus();
-	}
 </script>
 
 {#snippet aIcon()}
@@ -83,7 +64,7 @@
 		onkeydown={(e) => {
 			// Run the consumer's handler too; it can opt out with preventDefault().
 			onkeydown?.(e);
-			if (!e.defaultPrevented) radioKeydown(e, ['normal', 'large', 'larger'], currentSize, (v) => fontSize.set(v));
+			if (!e.defaultPrevented) handleRadioKeydown(e, ['normal', 'large', 'larger'], currentSize, (v) => fontSize.set(v));
 		}}
 		aria-label="Font size selection"
 		class="inline-flex items-center p-0.5 rounded-lg border border-line bg-surface {className}"
@@ -141,7 +122,7 @@
 	>
 		{@render aIcon()}
 		{#if currentSize !== 'normal'}
-			<span class="text-[10px] font-bold leading-none text-accent">
+			<span class="text-[10px] font-bold leading-none text-accent-soft-fg">
 				{currentSize === 'large' ? '+' : '++'}
 			</span>
 		{/if}

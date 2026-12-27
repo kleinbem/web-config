@@ -21,7 +21,6 @@ let owners = $state.raw([]);
  * Modern theme controller with system preference tracking and localStorage persistence.
  */
 export class Theme {
-	#storageKey;
 	#preference;
 	#query = new MediaQuery('prefers-color-scheme: dark', true);
 	/** @type {'dark' | 'light'} */
@@ -31,7 +30,6 @@ export class Theme {
 	 * @param {string} [storageKey='fleet-theme']
 	 */
 	constructor(storageKey = THEME_STORAGE_KEY) {
-		this.#storageKey = storageKey;
 		this.#preference = new Persisted(storageKey, 'system');
 	}
 
