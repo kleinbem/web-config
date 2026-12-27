@@ -61,9 +61,9 @@
   --color-outline: light-dark(#74777f, rgba(255, 255, 255, 0.16));
   --color-heading: light-dark(#1a1b20, #f0f6fc);
   --color-fg: light-dark(#44474f, #c9d1d9);
-  --color-muted: light-dark(#6b6e76, #8b949e);
+  --color-muted: light-dark(#676a72, #8b949e);
 
-  /* Brand / accent */
+  /* Brand / accent: use --color-accent as a fill with --color-accent-fg; use --color-accent-soft-fg for text on surfaces */
   --color-accent: light-dark(#435e91, #1f6feb);
   --color-accent-hover: light-dark(color-mix(in srgb, #435e91 85%, black), #1158c7);
   --color-accent-fg: light-dark(#ffffff, #ffffff);

@@ -15,16 +15,32 @@
 	];
 </script>
 
-<main class="prose p-6">
-	<h2>Fixture</h2>
+<svelte:head>
+	<title>web-config fixture</title>
+</svelte:head>
+
+<main class="prose p-6 space-y-4">
+	<h1>Fixture</h1>
 	<p>Theme {theme.current} ({theme.preference}), font size {fontSize.current}.</p>
-	<ThemeToggle disabled={false} />
-	<ThemeToggle variant="cycle" showLabel />
-	<ThemeToggle variant="segmented" showLabel />
-	<FontSizeToggle />
-	<FontSizeToggle variant="segmented" showLabel />
-	<StatusDot status="healthy" pulse />
-	<StatusDot status="down" size="sm" label="Offline" />
-	<span class="badge badge-success">ok</span>
+	<div class="flex flex-wrap items-center gap-2">
+		<ThemeToggle disabled={false} />
+		<ThemeToggle variant="cycle" showLabel />
+		<ThemeToggle variant="segmented" showLabel />
+		<FontSizeToggle />
+		<FontSizeToggle variant="segmented" showLabel />
+		<button type="button" onclick={() => (open = true)} class="badge badge-info cursor-pointer">
+			Open palette
+		</button>
+	</div>
+	<div class="flex flex-wrap items-center gap-2">
+		<StatusDot status="healthy" pulse />
+		<StatusDot status="down" size="sm" label="Offline" />
+		<span class="badge badge-success">ok</span>
+		<span class="badge badge-warning">warn</span>
+		<span class="badge badge-danger">err</span>
+		<span class="badge badge-info">info</span>
+		<span class="badge badge-ai">ai</span>
+		<span class="badge badge-muted">muted</span>
+	</div>
 	<CommandPalette {items} bind:open />
 </main>

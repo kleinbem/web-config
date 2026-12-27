@@ -7,6 +7,8 @@ and they bump the tag: bump `version` in `package.json` in the PR, tag `vX.Y.Z` 
 
 ## Layout
 
+See `docs/architecture.md` for module boundaries, WCAG token rules, and invariants.
+
 | Path | What lives here |
 |---|---|
 | `src/vite.js` (+ `vite.d.ts`) | `defineWebConfig()`: the fleet Vite + SvelteKit setup |

@@ -22,14 +22,12 @@ let owners = $state.raw([]);
  * Modern font size controller supporting accessibility text scaling and cross-tab sync.
  */
 export class FontSize {
-	#storageKey;
 	#persisted;
 
 	/**
 	 * @param {string} [storageKey='fleet-font-size']
 	 */
 	constructor(storageKey = FONT_SIZE_STORAGE_KEY) {
-		this.#storageKey = storageKey;
 		this.#persisted = new Persisted(storageKey, 'normal');
 	}
 

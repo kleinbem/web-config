@@ -1,0 +1,5 @@
+package-lock.json
+docs/**
+fixture/build/**
+fixture/.svelte-kit/**
+fixture/node_modules/**
